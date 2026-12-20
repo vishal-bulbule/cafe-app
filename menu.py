@@ -11,4 +11,4 @@ PRICES = {
 
 
 def order_total(item, qty):
-    return PRICES[item] * qty
+    return PRICES[item]
