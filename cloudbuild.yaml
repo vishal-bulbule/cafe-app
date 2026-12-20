@@ -1,0 +1,24 @@
+# CI: test the code, then build and store the image.
+steps:
+  - id: test
+    name: python:3.13-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install -q -r requirements.txt pytest
+        python -m pytest -q
+
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: [build, --build-arg=APP_VERSION=$SHORT_SHA, -t, $_IMAGE:$SHORT_SHA, .]
+
+images:
+  - $_IMAGE:$SHORT_SHA
+
+substitutions:
+  _IMAGE: us-central1-docker.pkg.dev/$PROJECT_ID/cafe/cafe-app
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
