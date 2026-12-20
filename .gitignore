@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.terraform/
+*.tfstate*
+gha-creds-*.json
+gha-kubeconfig-*
