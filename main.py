@@ -5,6 +5,9 @@ import sys
 import time
 import urllib.request
 import uuid
+from datetime import datetime
+
+from dateutil import tz
 
 from flask import Flask, Response, jsonify, render_template, request
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -40,9 +43,16 @@ def take_payment(order_id, amount):
         reply.read()
 
 
+def open_now():
+    """The café is open from 8 in the morning till 11 at night, Pune time."""
+    hour = datetime.now(tz.gettz("Asia/Kolkata")).hour
+    return 8 <= hour < 23
+
+
 @app.get("/")
 def home():
-    return render_template("index.html", menu=MENU, prices=PRICES, version=VERSION, env=APP_ENV)
+    return render_template("index.html", menu=MENU, prices=PRICES, version=VERSION, env=APP_ENV,
+                           open_now=open_now())
 
 
 @app.get("/api/menu")
