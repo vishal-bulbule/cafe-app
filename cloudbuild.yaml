@@ -1,0 +1,42 @@
+# CI/CD to Cloud Run: test, build, push, deploy.
+steps:
+  - id: test
+    name: python:3.13-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install -q -r requirements.txt pytest
+        python -m pytest -q
+
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: [build, --build-arg=APP_VERSION=$SHORT_SHA, -t, $_IMAGE:$SHORT_SHA, .]
+
+  # Pushed here because the deploy step needs the image on the shelf.
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, $_IMAGE:$SHORT_SHA]
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - $_SERVICE
+      - --image=$_IMAGE:$SHORT_SHA
+      - --region=$_REGION
+      - --service-account=cafe-run@$PROJECT_ID.iam.gserviceaccount.com
+
+images:
+  - $_IMAGE:$SHORT_SHA
+
+substitutions:
+  _SERVICE: cafe-web
+  _REGION: us-central1
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cafe/cafe-app
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
