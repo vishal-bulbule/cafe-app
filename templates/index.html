@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<header><h1>TechTrapture Café</h1><p><span class="tag">{{ env }}</span><span class="tag">version {{ version }}</span></p></header>
+<header><h1>TechTrapture Café</h1><p><span class="tag">{{ env }}</span><span class="tag">version {{ version }}</span><span class="tag">{{ "Open now" if open_now else "Closed" }}</span></p></header>
 <main>
   {% for item in menu %}
   <div class="row"><span class="name">{{ item }}</span><span>{% if item in prices %}₹{{ prices[item] }}{% endif %}</span><button data-item="{{ item }}">Order</button></div>
