@@ -1,0 +1,55 @@
+# .github/workflows/deploy-cloudrun.yaml
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write      # lets the job ask GitHub for its identity token
+
+env:
+  REGION: us-central1
+  SERVICE: cafe-web
+  IMAGE: us-central1-docker.pkg.dev/${{ vars.PROJECT_ID }}/cafe/cafe-app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Test
+        run: |
+          pip install -q -r requirements.txt pytest
+          python -m pytest -q
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push
+        run: |
+          TAG=gha-${GITHUB_SHA::7}
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker build --build-arg APP_VERSION=$TAG -t $IMAGE:$TAG .
+          docker push $IMAGE:$TAG
+
+      - uses: google-github-actions/deploy-cloudrun@v3
+        id: deploy
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}:${{ env.TAG }}
+          flags: --service-account=cafe-run@${{ vars.PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: Show the address
+        run: echo "Live at ${{ steps.deploy.outputs.url }}"
