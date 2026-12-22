@@ -1,0 +1,16 @@
+namespace: dev
+resources:
+  - ../base
+replicas:
+  - name: cafe-app
+    count: 1
+patches:
+  - target:
+      kind: Deployment
+      name: cafe-app
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: APP_ENV
+          value: dev

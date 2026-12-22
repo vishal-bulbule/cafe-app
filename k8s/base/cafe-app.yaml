@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cafe-app
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 300
+  selector:
+    matchLabels:
+      app: cafe-app
+  template:
+    metadata:
+      labels:
+        app: cafe-app
+    spec:
+      containers:
+        - name: cafe-app
+          image: cafe-app            # the pipeline puts the real image here
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PAYMENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cafe-payment
+                  key: key
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cafe-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: cafe-app
+  ports:
+    - port: 80
+      targetPort: http

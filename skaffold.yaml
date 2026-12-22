@@ -1,0 +1,17 @@
+apiVersion: skaffold/v4beta7
+kind: Config
+profiles:
+  - name: dev
+    manifests:
+      kustomize:
+        paths: [k8s/dev]
+  - name: staging
+    manifests:
+      kustomize:
+        paths: [k8s/staging]
+  - name: prod
+    manifests:
+      kustomize:
+        paths: [k8s/prod]
+deploy:
+  kubectl: {}
