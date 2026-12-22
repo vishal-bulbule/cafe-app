@@ -13,22 +13,9 @@ steps:
     name: gcr.io/cloud-builders/docker
     args: [build, --build-arg=APP_VERSION=$SHORT_SHA, -t, $_IMAGE:$SHORT_SHA, .]
 
-  # Pushed here, not in "images:", because the next step needs the image to exist.
-  - id: push
-    name: gcr.io/cloud-builders/docker
-    args: [push, $_IMAGE:$SHORT_SHA]
-
-  - id: release
-    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    entrypoint: gcloud
-    args:
-      - deploy
-      - releases
-      - create
-      - rel-$SHORT_SHA
-      - --delivery-pipeline=cafe
-      - --region=us-central1
-      - --images=cafe-app=$_IMAGE:$SHORT_SHA
+# "images:" (not docker push) is what makes Cloud Build record and sign the image.
+images:
+  - $_IMAGE:$SHORT_SHA
 
 substitutions:
   _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cafe/cafe-app
@@ -36,3 +23,4 @@ substitutions:
 options:
   logging: CLOUD_LOGGING_ONLY
   dynamicSubstitutions: true
+  requestedVerifyOption: VERIFIED     # needed when the build runs in a region
