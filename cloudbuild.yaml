@@ -31,7 +31,7 @@ steps:
       - --images=cafe-app=$_IMAGE:$SHORT_SHA
 
 substitutions:
-  _IMAGE: us-central1-docker.pkg.dev/$PROJECT_ID/cafe/cafe-app
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cafe/cafe-app
 
 options:
   logging: CLOUD_LOGGING_ONLY
