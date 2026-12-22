@@ -33,6 +33,14 @@ def log(severity, message, **fields):
           file=sys.stdout, flush=True)
 
 
+def loyalty_points(amount):
+    """New: check the customer's last orders, one at a time."""
+    points = amount // 10
+    for _ in range(10):
+        time.sleep(0.08)      # one slow lookup for every old order
+    return points
+
+
 def take_payment(order_id, amount):
     """Ask the payments service. No address configured means payment at the counter."""
     if not PAYMENTS_URL:
@@ -81,6 +89,7 @@ def order():
     try:
         total = order_total(item, qty)
         take_payment(order_id, total)
+        loyalty_points(total)
     except Exception as err:
         ORDERS.labels(status="error").inc()
         log("ERROR", f"Order failed: {type(err).__name__}: {err}", order_id=order_id, item=item)
