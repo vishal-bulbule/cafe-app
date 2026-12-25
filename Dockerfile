@@ -7,4 +7,4 @@ ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION PYTHONUNBUFFERED=1
 USER 1000
 EXPOSE 8080
-CMD ["gunicorn", "--bind=0.0.0.0:8080", "--workers=1", "--threads=8", "--preload", "main:app"]
+CMD ["gunicorn", "--bind=0.0.0.0:8080", "--workers=1", "--threads=8", "main:app"]
