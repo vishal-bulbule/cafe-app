@@ -4,3 +4,4 @@ __pycache__/
 *.tfstate*
 gha-creds-*.json
 gha-kubeconfig-*
+.venv/

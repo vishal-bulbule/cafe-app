@@ -1,0 +1,24 @@
+--- a/payments.py
++++ b/payments.py
+@@ -16,16 +16,15 @@
+ FlaskInstrumentor().instrument_app(app, excluded_urls="healthz")
+ 
+ 
+-def lookup_rule(rule):
+-    with tracer.start_as_current_span("lookup_rule") as span:
+-        span.set_attribute("rule", rule)
+-        time.sleep(0.15)  # stands in for a call to the rules service
++def lookup_rules(rules):
++    with tracer.start_as_current_span("lookup_rules") as span:
++        span.set_attribute("rules", rules)
++        time.sleep(0.15)  # stands in for one call that asks for all rules
+ 
+ 
+ def fraud_check(order_id):
+     with tracer.start_as_current_span("fraud_check"):
+-        for rule in RULES:
+-            lookup_rule(rule)
++        lookup_rules(RULES)
+         log("INFO", "Fraud rules checked", order_id=order_id)
+ 
+ 

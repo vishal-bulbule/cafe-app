@@ -1,6 +1,7 @@
 namespace: prod
 resources:
   - ../base
+  - payments.yaml
 replicas:
   - name: cafe-app
     count: 3
@@ -14,3 +15,8 @@ patches:
         value:
           name: APP_ENV
           value: prod
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: PAYMENTS_URL
+          value: http://payments.prod.svc/pay

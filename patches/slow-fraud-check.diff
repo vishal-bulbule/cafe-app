@@ -1,0 +1,44 @@
+--- a/payments.py
++++ b/payments.py
+@@ -1,15 +1,34 @@
+ """The payments service. It says yes to everything."""
++import time
++
+ from flask import Flask, jsonify, request
++from opentelemetry import trace
+ from opentelemetry.instrumentation.flask import FlaskInstrumentor
+ 
+ import tracing
+ from obs import log
+ 
++RULES = ["amount", "country", "device", "blocklist", "speed"]
++
+ tracing.setup("payments")
++tracer = trace.get_tracer("payments")
+ app = Flask(__name__)
+ FlaskInstrumentor().instrument_app(app, excluded_urls="healthz")
+ 
+ 
++def lookup_rule(rule):
++    with tracer.start_as_current_span("lookup_rule") as span:
++        span.set_attribute("rule", rule)
++        time.sleep(0.15)  # stands in for a call to the rules service
++
++
++def fraud_check(order_id):
++    with tracer.start_as_current_span("fraud_check"):
++        for rule in RULES:
++            lookup_rule(rule)
++        log("INFO", "Fraud rules checked", order_id=order_id)
++
++
+ @app.get("/healthz")
+ def healthz():
+     return "ok"
+@@ -18,5 +37,6 @@
+ @app.post("/pay")
+ def pay():
+     order_id = request.get_json()["order_id"]
++    fraud_check(order_id)
+     log("INFO", "Payment taken", order_id=order_id)
+     return jsonify(paid=True, order_id=order_id)
