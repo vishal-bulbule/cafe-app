@@ -1,0 +1,4 @@
+resource.type="k8s_container"
+resource.labels.container_name="cafe-app"
+severity=ERROR
+jsonPayload.message:"Order failed"

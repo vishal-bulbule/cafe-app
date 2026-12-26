@@ -1,32 +1,40 @@
-# TechTrapture Café app
+# TechTrapture Café: monitoring, logging and alerts on GKE
 
-Demo app for the TechTrapture DevOps / SRE playlist (Flask + gunicorn, a small café menu).
+The starting point of the video "GCP Monitoring and Logging Tutorial with Alerts". It holds the café app and a setup script, nothing else. The dashboard, uptime checks, metric, alerts and log sinks are all made in the video.
 
-## Fork this repo / start from a tag
+## What you need
+- A Google Cloud project with billing, selected: `gcloud config set project YOUR_PROJECT_ID`
+- `gcloud` (logged in with `gcloud auth login`), `kubectl` and `gke-gcloud-auth-plugin`
+- Python 3 for the pretend customers
 
-`main` holds the finished state of the whole playlist (Dockerfile, Cloud Build, Cloud Deploy, k8s, Actions). The videos start earlier, so do not code along on `main`. Fork the repo on GitHub first (Fork button, top right), then clone **your fork** at the tag for the video you are watching:
+Your account needs to create GKE clusters, Artifact Registry repositories, log sinks and Monitoring resources (Owner or Editor on a test project is enough). On a new project, the default compute service account must be able to build and pull images. If the build or the pods are refused, give it `roles/cloudbuild.builds.builder`, `roles/artifactregistry.reader` and `roles/container.defaultNodeServiceAccount`.
 
-| Video | Start tag | What is in it |
-|---|---|---|
-| Ep 2, containers from scratch | `ep02-start` | the app only: main.py, menu.py, templates, requirements.txt. No Dockerfile yet, you write it |
-| Ep 3, Artifact Registry | `ep03-start` | the app + Dockerfile, .dockerignore, test_main.py, plus payments.py and traffic.py (small helpers used in later episodes) |
-| Ep 4, Cloud Build and triggers | `ep04-start` | the app + Dockerfile, .dockerignore, test_main.py. No cloudbuild.yaml yet, you write it |
-| Ep 5, first web app on GKE | `ep05-start` | the same files as Ep 3. cafe-web.yaml is typed in the video |
-| Ep 6, Cloud Run with Cloud Build | `ep06-start` | same commit as `ep04-start`: Dockerfile without `--preload`, no cloudbuild.yaml, no python-dateutil. The video adds them |
-| Ep 7, Cloud Run with GitHub Actions | `ep07-start` | the finished Ep 6 result: Dockerfile with `--preload`, cloudbuild.yaml with tests, python-dateutil. No .github/workflows yet |
-| Ep 8, Cloud Deploy on GKE | `ep08-start` | the app + k8s/ overlays + CI-only cloudbuild.yaml. No skaffold.yaml, clouddeploy.yaml or README yet |
-| Ep 10, DevSecOps | `ep10-start` | the finished Ep 8 result: k8s/, skaffold.yaml, clouddeploy.yaml and cloudbuild.yaml with the release step |
-| Ep 11, SRE and error budgets | `ep11-start` | Ep 10 files + setup.sh, cloudbuild-run.yaml, traffic.py and loyalty.diff. main.py is still the version before the slow change |
-
+## Start
 ```bash
-git clone --branch ep02-start https://github.com/YOUR_GITHUB_USER/cafe-app
+git clone --branch ep14-start https://github.com/YOUR_GITHUB_NAME/cafe-app.git
 cd cafe-app
-git switch -c my-work      # a tag checkout is detached; this gives you a branch to commit and push on
+bash setup.sh                                  # about 10 minutes
+CAFE_URL=http://EXTERNAL_IP python3 traffic.py # EXTERNAL_IP: kubectl get service cafe-app
 ```
 
-Use the tag from the table for your video instead of `ep02-start` (for Ep 9, Terraform, fork `cafe-infra` instead and use its `ep09-start` tag). In Ep 11 the video shows `git clone -b ep11-slo`; use `--branch ep11-start` instead, so `loyalty.diff` still applies. If you only want to read the code, a clone without `--branch` gives you `main`.
+## Files
+| File | What it is |
+|---|---|
+| `main.py`, `menu.py`, `templates/` | the café: a page, a menu, an order API |
+| `payments.py` | the payments service, says yes to every payment |
+| `cafe.yaml`, `payments.yaml` | how they run on GKE |
+| `setup.sh` | APIs, image, cluster, deploy |
+| `traffic.py` | pretend customers, with made-up `example.com` e-mail addresses |
+| `failed-orders-filter.txt` | the filter for the log-based metric |
+| `failed-orders-by-item.sql` | the BigQuery question about the routed logs |
+| `sampling-exclusion.txt` | an exclusion filter that keeps 1 order line in 10 |
+| `cleanup.sh` | shows, then deletes, everything the video creates |
 
-# Secrets this app needs
+`cafe.yaml` sets `LOG_CUSTOMER_EMAIL` to `"true"` on purpose. The video shows why that is a bad idea and turns it off.
 
-Every place needs the secret `cafe-payment` (key `key`): dev, staging, prod.
-Create it before the first release to a new place.
+## Clean up
+The cluster and the load balancer cost money until you delete them.
+```bash
+bash cleanup.sh           # look first
+bash cleanup.sh --delete  # then delete
+```

@@ -1,0 +1,2 @@
+jsonPayload.message="Order placed"
+AND sample(insertId, 0.9)

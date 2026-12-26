@@ -1,10 +1,10 @@
+# The café: one pod, and a public address in front of it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: cafe-app
 spec:
   replicas: 1
-  progressDeadlineSeconds: 300
   selector:
     matchLabels:
       app: cafe-app
@@ -15,26 +15,23 @@ spec:
     spec:
       containers:
         - name: cafe-app
-          image: cafe-app            # the pipeline puts the real image here
+          image: IMAGE
           ports:
             - name: http
               containerPort: 8080
           env:
-            - name: PAYMENT_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: cafe-payment
-                  key: key
+            - name: PAYMENTS_URL
+              value: http://payments/pay
+            - name: LOG_CUSTOMER_EMAIL
+              value: "true"
           readinessProbe:
             httpGet:
               path: /healthz
               port: http
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              memory: 256Mi
+              cpu: 250m
+              memory: 512Mi
 ---
 apiVersion: v1
 kind: Service

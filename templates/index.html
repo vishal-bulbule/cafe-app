@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TechTrapture Cafe Open Late</title>
+<title>TechTrapture Café</title>
 <style>
   body { font: 20px/1.5 system-ui, sans-serif; margin: 0; background: #fbf7f1; color: #2b2118; }
   header { background: #5b3a21; color: #fff; padding: 28px 40px; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<header><h1>TechTrapture Café</h1><p><span class="tag">{{ env }}</span><span class="tag">version {{ version }}</span><span class="tag">{{ "Open now" if open_now else "Closed" }}</span></p></header>
+<header><h1>TechTrapture Café</h1><p><span class="tag">{{ env }}</span><span class="tag">version {{ version }}</span></p></header>
 <main>
   {% for item in menu %}
   <div class="row"><span class="name">{{ item }}</span><span>{% if item in prices %}₹{{ prices[item] }}{% endif %}</span><button data-item="{{ item }}">Order</button></div>

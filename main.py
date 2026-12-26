@@ -5,9 +5,6 @@ import sys
 import time
 import urllib.request
 import uuid
-from datetime import datetime
-
-from dateutil import tz
 
 from flask import Flask, Response, jsonify, render_template, request
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -17,6 +14,7 @@ from menu import MENU, PRICES, order_total
 VERSION = os.environ.get("APP_VERSION", "dev")
 APP_ENV = os.environ.get("APP_ENV", "local")
 PAYMENTS_URL = os.environ.get("PAYMENTS_URL", "")
+LOG_CUSTOMER_EMAIL = os.environ.get("LOG_CUSTOMER_EMAIL", "false").lower() == "true"
 
 app = Flask(__name__)
 
@@ -43,16 +41,9 @@ def take_payment(order_id, amount):
         reply.read()
 
 
-def open_now():
-    """The café is open from 8 in the morning till 11 at night, Pune time."""
-    hour = datetime.now(tz.gettz("Asia/Kolkata")).hour
-    return 8 <= hour < 23
-
-
 @app.get("/")
 def home():
-    return render_template("index.html", menu=MENU, prices=PRICES, version=VERSION, env=APP_ENV,
-                           open_now=open_now())
+    return render_template("index.html", menu=MENU, prices=PRICES, version=VERSION, env=APP_ENV)
 
 
 @app.get("/api/menu")
@@ -88,5 +79,6 @@ def order():
     finally:
         ORDER_SECONDS.observe(time.monotonic() - started)
     ORDERS.labels(status="ok").inc()
-    log("INFO", "Order placed", order_id=order_id, item=item, qty=qty, total=total)
+    extra = {"customer_email": data.get("email")} if LOG_CUSTOMER_EMAIL else {}
+    log("INFO", "Order placed", order_id=order_id, item=item, qty=qty, total=total, **extra)
     return jsonify(order_id=order_id, item=item, qty=qty, total=total)

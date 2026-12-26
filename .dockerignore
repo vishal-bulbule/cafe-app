@@ -1,6 +1,6 @@
-.git
 __pycache__
-*.pyc
-.venv
+.pytest_cache
+.git
+.github
 k8s
-Dockerfile*
+terraform
