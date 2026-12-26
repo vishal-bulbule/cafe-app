@@ -1,4 +1,4 @@
-# CI + CD: test, build, push, then hand the image to Cloud Deploy.
+# Test, build, push, then hand the image to Cloud Deploy.
 steps:
   - id: test
     name: python:3.13-slim
@@ -11,16 +11,32 @@ steps:
 
   - id: build
     name: gcr.io/cloud-builders/docker
-    args: [build, --build-arg=APP_VERSION=$SHORT_SHA, -t, $_IMAGE:$SHORT_SHA, .]
+    args: [build, --build-arg=APP_VERSION=$_TAG, -t, $_IMAGE:$_TAG, .]
 
-# "images:" (not docker push) is what makes Cloud Build record and sign the image.
-images:
-  - $_IMAGE:$SHORT_SHA
+  # Pushed here, not in "images:", because the next step needs the image to exist.
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, $_IMAGE:$_TAG]
+
+  - id: release
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - deploy
+      - releases
+      - create
+      - rel-$_TAG
+      - --delivery-pipeline=cafe-capstone
+      - --region=us-central1
+      - --images=cafe=$_IMAGE:$_TAG
+      - --gcs-source-staging-dir=gs://capstone-source-$PROJECT_ID/releases
+
+serviceAccount: projects/$PROJECT_ID/serviceAccounts/capstone-build@$PROJECT_ID.iam.gserviceaccount.com
 
 substitutions:
-  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/cafe/cafe-app
+  _TAG: manual
+  _IMAGE: us-central1-docker.pkg.dev/${PROJECT_ID}/capstone/cafe
 
 options:
   logging: CLOUD_LOGGING_ONLY
   dynamicSubstitutions: true
-  requestedVerifyOption: VERIFIED     # needed when the build runs in a region

@@ -1,48 +1,49 @@
-# The road to production: dev, then staging, then prod (with a person's approval).
+# The road: staging, then prod with an approval and a canary.
+# Replace tt-kc-dev with your project ID, in both targets.
 apiVersion: deploy.cloud.google.com/v1
 kind: DeliveryPipeline
 metadata:
-  name: cafe
+  name: cafe-capstone
 description: TechTrapture Café
 serialPipeline:
   stages:
-    - targetId: dev
-      profiles: [dev]
-    - targetId: staging
-      profiles: [staging]
-    - targetId: prod
-      profiles: [prod]
+    - targetId: capstone-staging
+      deployParameters:
+        - values:
+            service: capstone-staging
+            env: staging
+    - targetId: capstone-prod
+      deployParameters:
+        - values:
+            service: capstone-prod
+            env: prod
+      strategy:
+        canary:
+          runtimeConfig:
+            cloudRun:
+              automaticTrafficControl: true
+          canaryDeployment:
+            percentages: [25, 50]
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target
 metadata:
-  name: dev
-description: Developers try things here
-gke:
-  cluster: projects/tt-kc-dev/locations/us-central1/clusters/cafe
+  name: capstone-staging
+description: Our staff table
+run:
+  location: projects/tt-kc-dev/locations/us-central1
 executionConfigs:
   - usages: [RENDER, DEPLOY]
-    serviceAccount: cafe-deploy@tt-kc-dev.iam.gserviceaccount.com
+    serviceAccount: capstone-deploy@tt-kc-dev.iam.gserviceaccount.com
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target
 metadata:
-  name: staging
-description: Last check before customers
-gke:
-  cluster: projects/tt-kc-dev/locations/us-central1/clusters/cafe
-executionConfigs:
-  - usages: [RENDER, DEPLOY]
-    serviceAccount: cafe-deploy@tt-kc-dev.iam.gserviceaccount.com
----
-apiVersion: deploy.cloud.google.com/v1
-kind: Target
-metadata:
-  name: prod
+  name: capstone-prod
 description: Real customers
 requireApproval: true
-gke:
-  cluster: projects/tt-kc-dev/locations/us-central1/clusters/cafe
+run:
+  location: projects/tt-kc-dev/locations/us-central1
 executionConfigs:
   - usages: [RENDER, DEPLOY]
-    serviceAccount: cafe-deploy@tt-kc-dev.iam.gserviceaccount.com
+    serviceAccount: capstone-deploy@tt-kc-dev.iam.gserviceaccount.com

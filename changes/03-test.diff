@@ -1,0 +1,19 @@
+--- a/test_main.py
++++ b/test_main.py
+@@ -1,4 +1,7 @@
++import pytest
++
+ from main import app
++from menu import MENU
+ 
+ client = app.test_client()
+ 
+@@ -15,3 +18,8 @@
+ 
+ def test_unknown_item_is_refused():
+     assert client.post("/order", json={"item": "Pizza"}).status_code == 400
++
++
++@pytest.mark.parametrize("item", MENU)
++def test_every_item_can_be_ordered(item):
++    assert client.post("/order", json={"item": item}).status_code == 200

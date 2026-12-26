@@ -1,0 +1,24 @@
+# One file for both cafés. Cloud Deploy fills in the name and the environment.
+# Replace tt-kc-dev with your project ID.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: cafe # from-param: ${service}
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "3"
+    spec:
+      serviceAccountName: capstone-run@tt-kc-dev.iam.gserviceaccount.com
+      containers:
+        - image: cafe
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP_ENV
+              value: local # from-param: ${env}
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi

@@ -1,0 +1,10 @@
+--- a/menu.py
++++ b/menu.py
+@@ -1,6 +1,6 @@
+ """What we sell, and what it costs."""
+ 
+-MENU = ["Masala Chai", "Cappuccino", "Veg Sandwich", "Brownie"]
++MENU = ["Masala Chai", "Cappuccino", "Veg Sandwich", "Brownie", "Filter Coffee"]
+ 
+ PRICES = {
+     "Masala Chai": 40,
